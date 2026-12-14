@@ -4,45 +4,81 @@ import java.util.Scanner;
 
 public class poisk2 {
     public static void main(String[] args) throws FileNotFoundException {
+
+        // задаем количество чисел
         final int KOLICHESTVO = 1000;
+
+        // открываем файл для чтения чисел
         Scanner scanner = new Scanner(
                 new File("C:\\Users\\Пользователь\\Downloads\\1111.txt")
         );
+
+        // создаем массив для хранения чисел
         int[] chisla = new int[KOLICHESTVO];
+
+        // создаем переменные для поиска минимального числа, кратного 37, и максимального, кратного 73
         int minimalnoe37 = 10001;
         int maksimalnoe73 = 0;
+
+        // считываем 1000 чисел из файла
         for (int i = 0; i < KOLICHESTVO; i++) {
             chisla[i] = scanner.nextInt();
+
+            // ищем минимальное число, которое делится на 37
             if (chisla[i] % 37 == 0 && chisla[i] < minimalnoe37) {
                 minimalnoe37 = chisla[i];
             }
+
+            // ищем максимальное число, которое делится на 73
             if (chisla[i] % 73 == 0 && chisla[i] > maksimalnoe73) {
                 maksimalnoe73 = chisla[i];
             }
         }
+
+        // определяем границы между найденными числами
         int niz = Math.min(minimalnoe37, maksimalnoe73);
         int verh = Math.max(minimalnoe37, maksimalnoe73);
+
+        // создаем переменные для подсчета пар и поиска минимальной суммы
         int kolichestvoPar = 0;
         int minimalnayaSumma = 100000;
+
+        // перебираем соседние пары чисел в массиве
         for (int i = 0; i < KOLICHESTVO - 1; i++) {
+
+            // проверяем, находится ли первое число внутри заданных границ
             boolean pervoeVnutri =
                     chisla[i] > niz &&
                             chisla[i] < verh;
+
+            // проверяем, находится ли второе число внутри заданных границ
             boolean vtoroeVnutri =
                     chisla[i + 1] > niz &&
                             chisla[i + 1] < verh;
+
+            // проверяем, что только одно из двух чисел находится внутри границ
             if (pervoeVnutri != vtoroeVnutri) {
 
+                // увеличиваем количество подходящих пар
                 kolichestvoPar++;
 
+                // вычисляем сумму двух соседних чисел
                 int summa = chisla[i] + chisla[i + 1];
 
+                // сохраняем минимальную сумму
                 if (summa < minimalnayaSumma) {
                     minimalnayaSumma = summa;
                 }
             }
         }
+
+        // выводим количество найденных пар
         System.out.println("Количество пар: " + kolichestvoPar);
+
+        // выводим минимальную сумму
         System.out.println("Минимальная сумма: " + minimalnayaSumma);
+
+        // закрываем файл после завершения чтения
+        scanner.close();
     }
 }
