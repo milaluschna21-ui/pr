@@ -5,35 +5,46 @@ import java.util.Scanner;
 public class poisk {
     public static void main(String[] args) throws FileNotFoundException {
 
+        // задаем количество чисел и делитель
         final int KOLICHESTVO = 1000;
         final int DELITEL = 14;
 
+        // открываем файл для чтения чисел
         Scanner scanner = new Scanner(
                 new File("C:\\Users\\Пользователь\\Downloads\\Посл поиск.txt")
         );
 
+        // переменные для хранения наибольшего произведения и двух наибольших чисел
         int luchsheeProizvedenie = -1;
         int samoeBolshoe = -1;
         int vtoroeBolshoe = -1;
 
+        // перебираем все 1000 чисел из файла
         for (int nomer = 0; nomer < KOLICHESTVO; nomer++) {
 
+            // считываем очередное число
             int chislo = scanner.nextInt();
 
+            // проверяем, делится ли число на 14
             if (chislo % DELITEL == 0) {
                 if (vtoroeBolshoe != -1) {
+                    // умножаем число на второе по величине найденное число
                     int proizvedenie = chislo * vtoroeBolshoe;
 
+                    // сохраняем произведение, если оно больше предыдущего
                     if (proizvedenie > luchsheeProizvedenie) {
                         luchsheeProizvedenie = proizvedenie;
                     }
                 }
             }
 
+            // проверяем, делится ли число на 7
             if (chislo % 7 == 0) {
                 if (samoeBolshoe != -1) {
+                    // умножаем число на самое большое найденное число
                     int proizvedenie = chislo * samoeBolshoe;
 
+                    // проверяем, делится ли произведение на 14 и больше ли оно предыдущего
                     if (proizvedenie % DELITEL == 0 &&
                             proizvedenie > luchsheeProizvedenie) {
                         luchsheeProizvedenie = proizvedenie;
@@ -41,6 +52,7 @@ public class poisk {
                 }
             }
 
+            // обновляем два наибольших найденных числа
             if (chislo > samoeBolshoe) {
                 vtoroeBolshoe = samoeBolshoe;
                 samoeBolshoe = chislo;
@@ -49,8 +61,10 @@ public class poisk {
             }
         }
 
+        // закрываем файл после завершения чтения
         scanner.close();
 
+        // выводим найденное наибольшее произведение
         System.out.println("Результат: " + luchsheeProizvedenie);
     }
 }
