@@ -11,10 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+// класс для скачивания музыкальных файлов
 class MusicDownloader {
     private final Path musicDir;
     private final HttpClient httpClient;
 
+    // конструктор для задания папки сохранения и создания HTTP-клиента
     public MusicDownloader(Path musicDir) {
         this.musicDir = musicDir;
         this.httpClient = HttpClient.newBuilder()
@@ -23,7 +25,10 @@ class MusicDownloader {
                 .build();
     }
 
+    // метод скачивания музыкального файла по ссылке
     public void downloadTrack(String url, String fileName) throws Exception {
+
+        // создаем HTTP-запрос для получения музыкального файла
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0")
@@ -31,89 +36,142 @@ class MusicDownloader {
                 .GET()
                 .build();
 
+        // отправляем запрос и получаем содержимое файла в виде массива байтов
         HttpResponse<byte[]> response = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
 
+        // проверяем успешность ответа сервера
         if (response.statusCode() == 200) {
+
+            // определяем путь для сохранения скачанного файла
             Path savePath = musicDir.resolve(fileName);
+
+            // записываем полученные данные в файл
             Files.write(savePath, response.body());
+
+            // выводим информацию об успешном скачивании
             System.out.println("Успешно скачан: " + fileName + " (" + response.body().length + " байт)");
         } else {
+
+            // выбрасываем исключение, если сервер вернул ошибку
             throw new IOException("Сервер вернул код: " + response.statusCode());
         }
     }
 }
 
+// класс для управления запущенными процессами
 class ProcessManager {
     private Process activePlayer;
     private String currentTrackName;
+
+    // создаем список для хранения идентификаторов ранее запущенных плееров
     private final List<Long> pidHistory = new ArrayList<>();
 
+    // метод запуска музыкального плеера
     public void launchPlayer(Path audioPath, String trackName) throws IOException {
+
+        // создаем команду для открытия аудиофайла
         ProcessBuilder pb = new ProcessBuilder(
                 "cmd.exe", "/c", "start", "", audioPath.toAbsolutePath().toString()
         );
+
+        // запускаем процесс и сохраняем информацию о текущем треке
         this.activePlayer = pb.start();
         this.currentTrackName = trackName;
+
+        // добавляем идентификатор процесса в историю
         this.pidHistory.add(activePlayer.pid());
+
+        // выводим сообщение о запуске плеера
         System.out.println("Запущен плеер для: " + trackName);
     }
 
+    // метод отображения информации о процессах
     public void displaySystemInfo() {
         System.out.println("\n--- СИСТЕМНАЯ ИНФОРМАЦИЯ ---");
-        
+
+        // проверяем, запускался ли музыкальный плеер
         if (activePlayer != null) {
+
+            // выводим информацию о текущем треке и плеере
             System.out.println("Текущий трек: " + currentTrackName);
             System.out.println("PID плеера: " + activePlayer.pid());
             System.out.println("Плеер запущен: " + activePlayer.isAlive());
         } else {
+
+            // выводим сообщение, если плеер еще не запускался
             System.out.println("Плеер еще не запускался.");
         }
 
+        // получаем информацию о текущей программе
         ProcessHandle self = ProcessHandle.current();
+
+        // выводим идентификатор и состояние текущего процесса
         System.out.println("PID текущей программы: " + self.pid());
         System.out.println("Программа работает: " + self.isAlive());
+
+        // выводим количество дочерних процессов
         System.out.println("Запущено дочерних процессов: " + self.children().count());
+
+        // выводим историю идентификаторов запущенных плееров
         System.out.println("История PID плееров: " + pidHistory);
     }
 }
 
+// основной класс программы
 public class Main {
+
+    // задаем пути к основной папке, папке с музыкой и файлу со ссылками
     private static final Path BASE_DIR = Paths.get(System.getProperty("user.home"), "Documents", "MusicLab");
     private static final Path AUDIO_DIR = BASE_DIR.resolve("audio");
     private static final Path LINKS_FILE = BASE_DIR.resolve("ssylki.txt");
 
+    // создаем массив ссылок на музыкальные файлы
     private static final String[] TRACK_URLS = {
             "https://kaino.dev/api/library/music/chiptune-05/download?format=mp3",
             "https://kaino.dev/api/library/music/acoustic-folk-05/download?format=mp3",
             "https://kaino.dev/api/library/music/acoustic-folk-07/download?format=mp3",
             "https://kaino.dev/api/library/music/chiptune-07/download?format=mp3"
     };
-    
+
+    // создаем массив названий музыкальных файлов
     private static final String[] TRACK_NAMES = {
-            "chiptune_05.mp3", 
-            "acoustic_folk_05.mp3", 
-            "acoustic_folk_07.mp3", 
+            "chiptune_05.mp3",
+            "acoustic_folk_05.mp3",
+            "acoustic_folk_07.mp3",
             "chiptune_07.mp3"
     };
 
     public static void main(String[] args) {
+
+        // создаем папки для хранения музыкальных файлов
         try {
             Files.createDirectories(AUDIO_DIR);
         } catch (IOException e) {
+
+            // выводим сообщение, если не удалось создать папки
             System.err.println("Не удалось создать папки: " + e.getMessage());
             return;
         }
 
+        // создаем объекты для скачивания музыки и управления процессами
         MusicDownloader downloader = new MusicDownloader(AUDIO_DIR);
         ProcessManager processManager = new ProcessManager();
 
+        // проверяем наличие файла со ссылками
         if (!Files.exists(LINKS_FILE)) {
+
+            // создаем файл со ссылками, если он отсутствует
             createLinksFile();
         }
 
+        // создаем сканер для ввода команд пользователя
         try (Scanner scanner = new Scanner(System.in)) {
             boolean running = true;
+
+            // повторяем вывод меню, пока пользователь не выберет выход
             while (running) {
+
+                // выводим главное меню программы
                 System.out.println("\nМЕНЮ");
                 System.out.println("1. Скачать всю музыку");
                 System.out.println("2. Скачать и открыть Chiptune 05");
@@ -124,79 +182,136 @@ public class Main {
                 System.out.println("0. Выход");
                 System.out.print("Ваш выбор: ");
 
+                // считываем введенный пользователем пункт меню
                 String input = scanner.nextLine().trim();
+
+                // пропускаем пустой ввод
                 if (input.isEmpty()) continue;
 
                 try {
+
+                    // преобразуем введенную строку в целое число
                     int choice = Integer.parseInt(input);
 
+                    // выполняем действие в зависимости от выбранного пункта
                     switch (choice) {
                         case 1:
+
+                            // скачиваем все музыкальные файлы
                             downloadAll(downloader);
                             break;
+
                         case 2, 3, 4, 5:
+
+                            // определяем номер выбранного трека в массиве
                             int index = choice - 2;
+
+                            // скачиваем и открываем выбранный трек
                             downloadAndPlay(downloader, processManager, index);
                             break;
+
                         case 6:
+
+                            // отображаем информацию о запущенных процессах
                             processManager.displaySystemInfo();
                             break;
+
                         case 0:
+
+                            // завершаем работу программы
                             running = false;
                             System.out.println("Программа завершена.");
                             break;
+
                         default:
+
+                            // выводим сообщение при выборе несуществующего пункта
                             System.out.println("Нет такого пункта.");
                     }
                 } catch (NumberFormatException e) {
+
+                    // обрабатываем ввод, если пользователь ввел не число
                     System.out.println("Ошибка: нужно ввести число!");
                 }
             }
         }
     }
 
+    // метод создания файла со ссылками на музыкальные файлы
     private static void createLinksFile() {
+
+        // открываем файл для записи ссылок
         try (BufferedWriter writer = Files.newBufferedWriter(LINKS_FILE)) {
+
+            // записываем все ссылки из массива в файл
             for (String url : TRACK_URLS) {
                 writer.write(url);
                 writer.newLine();
             }
+
+            // выводим путь к созданному файлу
             System.out.println("Файл ссылок создан: " + LINKS_FILE);
         } catch (IOException e) {
+
+            // выводим сообщение при ошибке создания файла
             System.err.println("Ошибка при создании файла ссылок: " + e.getMessage());
         }
     }
 
+    // метод скачивания всех музыкальных файлов
     private static void downloadAll(MusicDownloader downloader) {
         System.out.println("\nСкачиваем все треки...");
+
+        // создаем счетчик успешно скачанных файлов
         int count = 0;
 
+        // перебираем все ссылки на музыкальные файлы
         for (int i = 0; i < TRACK_URLS.length; i++) {
             try {
+
+                // скачиваем очередной музыкальный файл
                 downloader.downloadTrack(TRACK_URLS[i], TRACK_NAMES[i]);
                 count++;
             } catch (Exception e) {
+
+                // выводим сообщение, если не удалось скачать файл
                 System.err.println("Не удалось скачать " + TRACK_NAMES[i] + ": " + e.getMessage());
             }
         }
+
+        // выводим общее количество скачанных файлов
         System.out.println("Итого скачано: " + count + " шт.");
     }
 
+    // метод скачивания и открытия выбранного музыкального файла
     private static void downloadAndPlay(MusicDownloader downloader, ProcessManager processManager, int index) {
+
+        // проверяем правильность индекса выбранного трека
         if (index < 0 || index >= TRACK_URLS.length) return;
 
+        // получаем ссылку и название выбранного файла
         String url = TRACK_URLS[index];
         String fileName = TRACK_NAMES[index];
+
+        // формируем путь для сохранения музыкального файла
         Path savePath = AUDIO_DIR.resolve(fileName);
 
         try {
+            // выводим сообщение о начале скачивания
             System.out.println("\nСкачивание: " + fileName);
+
+            // скачиваем выбранный музыкальный файл
             downloader.downloadTrack(url, fileName);
-            
+
+            // выводим сообщение о запуске плеера
             System.out.println("Открываем плеер...");
+
+            // запускаем музыкальный файл с помощью менеджера процессов
             processManager.launchPlayer(savePath, fileName);
 
         } catch (Exception e) {
+
+            // выводим сообщение при ошибке скачивания или открытия файла
             System.err.println("Ошибка воспроизведения: " + e.getMessage());
         }
     }
