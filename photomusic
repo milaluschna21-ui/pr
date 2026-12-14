@@ -7,72 +7,125 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class photomusic {
+
+    // задаем имя файла для хранения ссылок и путей к файлам
     private static final String INPUT_FILE = "input.txt";
 
     public static void main(String[] args) {
+
+        // задаем ссылку на изображение и путь для его сохранения
         String imageUrl  = "https://sun9-51.vkuserphoto.ru/s/v1/ig2/Vn7FZTFdMwVDwv84pNJ6aFMDMhgTxapTNx97BlcYNPnBR7cJTtkm46qDnK7GsOiETjQvlw-4-BWhpf-ayJnO1bdO.jpg?quality=95&as=32x71,48x107,72x160,108x240,160x356,240x533,360x800,480x1067,540x1200,640x1422,720x1600,1080x2400&from=bu&cs=1080x0";
         String imagePath = "images/my_picture.jpg";
 
+        // задаем ссылку на музыку и путь для ее сохранения
         String musicUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
         String musicPath = "music/my_song.mp3";
 
+        // записываем ссылки и пути к файлам в текстовый файл
         try (FileWriter fw = new FileWriter(INPUT_FILE)) {
             fw.write(imageUrl + " " + imagePath + "\n");
             fw.write(musicUrl + " " + musicPath + "\n");
         } catch (IOException e) {
+
+            // выводим сообщение при ошибке записи файла
             System.err.println("Ошибка записи input.txt: " + e.getMessage());
             return;
         }
 
+        // открываем файл и считываем из него ссылки и пути
         try (BufferedReader br = new BufferedReader(new FileReader(INPUT_FILE))) {
+
+            // разделяем первую строку на ссылку изображения и путь сохранения
             String[] imageParts = br.readLine().split("\\s+");
+
+            // разделяем вторую строку на ссылку музыки и путь сохранения
             String[] musicParts = br.readLine().split("\\s+");
 
+            // создаем отдельный поток для скачивания изображения
             Thread imageThread = new Thread(() -> {
                 try {
+
+                    // скачиваем изображение
                     download(imageParts[0], imageParts[1]);
+
+                    // выводим сообщение об успешном скачивании
                     System.out.println("[Картинка] Готово: " + imageParts[1]);
                 } catch (IOException e) {
+
+                    // выводим сообщение при ошибке скачивания изображения
                     System.err.println("[Картинка] Ошибка: " + e.getMessage());
                 }
             });
 
+            // создаем отдельный поток для скачивания музыки
             Thread musicThread = new Thread(() -> {
                 try {
+
+                    // скачиваем музыкальный файл
                     download(musicParts[0], musicParts[1]);
+
+                    // выводим сообщение об успешном скачивании музыки
                     System.out.println("[Музыка] Готово: " + musicParts[1]);
-                    playMusic(musicParts[1]); // играем после скачивания
+
+                    // запускаем воспроизведение музыки после скачивания
+                    playMusic(musicParts[1]);
                 } catch (IOException | JavaLayerException e) {
+
+                    // выводим сообщение при ошибке скачивания или воспроизведения
                     System.err.println("[Музыка] Ошибка: " + e.getMessage());
                 }
             });
 
+            // запускаем оба потока одновременно
             imageThread.start();
             musicThread.start();
 
+            // ожидаем завершения скачивания изображения и музыки
             imageThread.join();
             musicThread.join();
+
+            // выводим сообщение о завершении работы
             System.out.println("Все файлы скачаны.");
         } catch (IOException | InterruptedException e) {
+
+            // обрабатываем ошибки чтения файла и работы потоков
             System.err.println("Ошибка работы с input.txt: " + e.getMessage());
         }
     }
 
+    // метод скачивания файла по указанной ссылке
     private static void download(String urlStr, String fileName) throws IOException {
+
+        // создаем папку для файла, если она еще не существует
         Files.createDirectories(Path.of(fileName).getParent());
+
+        // открываем поток для получения данных и поток для записи файла
         try (InputStream in = new URL(urlStr).openStream();
              OutputStream out = Files.newOutputStream(Path.of(fileName))) {
+
+            // создаем буфер для временного хранения данных
             byte[] buffer = new byte[8192];
             int bytesRead;
+
+            // считываем данные частями до конца файла
             while ((bytesRead = in.read(buffer)) != -1) {
+
+                // записываем полученные данные в файл
                 out.write(buffer, 0, bytesRead);
             }
         }
     }
 
+    // метод воспроизведения скачанного музыкального файла
     private static void playMusic(String path) throws IOException, JavaLayerException {
+
+        // открываем музыкальный файл для чтения
         try (FileInputStream fis = new FileInputStream(path)) {
+
+            // создаем плеер для воспроизведения музыки
             Player player = new Player(fis);
+
+            // запускаем воспроизведение
             player.play();
         }
     }
