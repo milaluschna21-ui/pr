@@ -1,110 +1,152 @@
-/////////умножение через удвоение и деление пополам
+///////// умножение через удвоение и деление пополам
 import java.util.Scanner;
 
 public class razminka {
 
+    // метод умножения через удвоение и деление пополам
     public static int multiply(int a, int b) {
         int result = 0;
 
+        // повторяем действия, пока второе число больше нуля
         while (b > 0) {
+
+            // если число нечетное, прибавляем первое число к результату
             if (b % 2 == 1) {
                 result += a;
             }
 
+            // удваиваем первое число и делим второе пополам
             a += a;
             b /= 2;
         }
 
+        // возвращаем результат
         return result;
     }
 
     public static void main(String[] args) {
+        // создаем сканер для ввода чисел
         Scanner scanner = new Scanner(System.in);
 
+        // вводим первое число
         System.out.print("введите первое число: ");
         int a = scanner.nextInt();
 
+        // вводим второе число
         System.out.print("введите второе число: ");
         int b = scanner.nextInt();
 
+        // вызываем метод умножения
         int result = multiply(a, b);
 
+        // выводим результат
         System.out.println("результат: " + result);
     }
 }
-/////////рекурсия
+
+
+///////// рекурсия
 import java.util.Scanner;
 
 public class razminka {
 
+    // метод умножения двух чисел с помощью рекурсии
     public static int multiply(int a, int b) {
+
+        // условие завершения рекурсии
         if (b == 0) {
             return 0;
         }
 
+        // прибавляем первое число и вызываем метод снова
         return a + multiply(a, b - 1);
     }
 
     public static void main(String[] args) {
+        // создаем сканер для ввода чисел
         Scanner scanner = new Scanner(System.in);
 
+        // вводим первое число
         System.out.print("введите первое число: ");
         int a = scanner.nextInt();
 
+        // вводим второе число
         System.out.print("введите второе число: ");
         int b = scanner.nextInt();
 
+        // вызываем метод умножения и выводим результат
         System.out.println("результат: " + multiply(a, b));
     }
 }
-///////////цикл сложения
+
+
+/////////// цикл сложения
 import java.util.Scanner;
 
 public class razminka {
 
+    // метод умножения двух чисел с помощью цикла сложения
     public static int multiply(int a, int b) {
         int result = 0;
 
+        // повторяем сложение b раз
         for (int i = 0; i < b; i++) {
+
+            // прибавляем первое число к результату
             result = result + a;
         }
 
+        // возвращаем результат
         return result;
     }
 
     public static void main(String[] args) {
+        // создаем сканер для ввода чисел
         Scanner scanner = new Scanner(System.in);
 
+        // вводим первое число
         System.out.print("введите первое число: ");
         int a = scanner.nextInt();
 
+        // вводим второе число
         System.out.print("введите второе число: ");
         int b = scanner.nextInt();
 
+        // вызываем метод умножения и выводим результат
         System.out.println("результат: " + multiply(a, b));
     }
 }
-///////
+
+
+/////// умножение через цикл сложения без отдельного метода
 import java.util.Scanner;
 
 public class razminka {
 
     public static void main(String[] args) {
 
+        // создаем сканер для ввода чисел
         Scanner scanner = new Scanner(System.in);
 
+        // вводим первое число
         System.out.print("введите первое число: ");
         int a = scanner.nextInt();
 
+        // вводим второе число
         System.out.print("введите второе число: ");
         int b = scanner.nextInt();
 
+        // создаем переменную для хранения результата
         int result = 0;
 
+        // повторяем сложение b раз
         for (int i = 0; i < b; i++) {
+
+            // прибавляем первое число к результату
             result = result + a;
         }
 
+        // выводим выражение и результат умножения
         System.out.println(a + " * " + b + " = " + result);
     }
 }
