@@ -5,19 +5,24 @@ public class proces {
 
     public static void main(String[] args) throws IOException {
 
+        // создаем сканер для ввода данных
         Scanner scanner = new Scanner(System.in);
 
+        // выводим список доступных процессов
         System.out.println("Выберите процесс:");
         System.out.println("1 - Блокнот");
         System.out.println("2 - Калькулятор");
         System.out.println("3 - Paint");
 
+        // просим пользователя выбрать процесс
         System.out.println("Какой процесс запустить?");
         int vibor = scanner.nextInt();
         scanner.nextLine();
 
+        // создаем переменную для хранения имени программы
         String imyaProgrammy = "";
 
+        // проверяем выбор пользователя и указываем имя программы
         if (vibor == 1) {
             imyaProgrammy = "notepad.exe";
         } else if (vibor == 2) {
@@ -25,27 +30,38 @@ public class proces {
         } else if (vibor == 3) {
             imyaProgrammy = "mspaint.exe";
         } else {
+
+            // выводим сообщение, если выбранного варианта нет
             System.out.println("Такого варианта нет.");
             scanner.close();
             return;
         }
 
+        // запускаем выбранную программу
         Process process = new ProcessBuilder(imyaProgrammy).start();
 
+        // выводим информацию о запущенном процессе
         System.out.println("Процесс запущен!");
         System.out.println("ID процесса: " + process.pid());
         System.out.println("Процесс работает: " + process.isAlive());
 
+        // спрашиваем пользователя, нужно ли завершить процесс
         System.out.println("Завершить д/н");
         String otvet = scanner.nextLine();
 
+        // проверяем ответ пользователя
         if (otvet.equalsIgnoreCase("д")) {
+
+            // завершаем выбранный процесс
             process.destroy();
             System.out.println("Процесс завершен.");
         } else {
+
+            // оставляем процесс работать
             System.out.println("Процесс оставлен работать.");
         }
 
+        // закрываем сканер
         scanner.close();
     }
 }
