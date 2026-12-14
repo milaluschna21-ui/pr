@@ -11,35 +11,38 @@ import java.util.concurrent.CountDownLatch;
 
 public class lab9fr {
 
-    //синхронное копирование
+    // синхронное копирование файла
     public static void copySync(Path src, Path dst) throws IOException {
-        // Открываем два канала: на чтение и на запись
+        // открываем два канала: один для чтения, другой для записи
         try (FileChannel in = FileChannel.open(src, StandardOpenOption.READ);
              FileChannel out = FileChannel.open(dst,
                      StandardOpenOption.CREATE,
                      StandardOpenOption.WRITE,
                      StandardOpenOption.TRUNCATE_EXISTING)) {
 
+            // создаём буфер размером 4096 байт
             ByteBuffer buf = ByteBuffer.allocate(4096);
             int total = 0;
 
+            // читаем файл частями до достижения конца файла
             while (true) {
-                int n = in.read(buf);        // читаем в буфер (режим записи)
-                if (n == -1) break;          // конец файла
+                int n = in.read(buf);        // читаем данные из файла в буфер
+                if (n == -1) break;          // проверяем, достигнут ли конец файла
 
-                buf.flip();                  // переключаемся в режим чтения
+                buf.flip();                  // переключаем буфер в режим чтения
                 while (buf.hasRemaining()) {
-                    out.write(buf);          // сливаем буфер в канал
+                    out.write(buf);          // записываем данные из буфера в выходной файл
                 }
-                buf.clear();                 // снова готовы писать в буфер
-                total += n;
+                buf.clear();                 // очищаем буфер для следующего чтения
+                total += n;                  // подсчитываем количество скопированных байт
             }
             System.out.println("[SYNC] скопировано байт: " + total);
         }
     }
 
-    // асинхронное копирование
+    // асинхронное копирование файла
     public static void copyAsync(Path src, Path dst) throws Exception {
+        // открываем асинхронные каналы для чтения и записи
         try (AsynchronousFileChannel in = AsynchronousFileChannel.open(
                 src, StandardOpenOption.READ);
              AsynchronousFileChannel out = AsynchronousFileChannel.open(
@@ -48,8 +51,13 @@ public class lab9fr {
                      StandardOpenOption.WRITE,
                      StandardOpenOption.TRUNCATE_EXISTING)) {
 
+            // получаем размер исходного файла
             long size = Files.size(src);
+
+            // создаём буфер для хранения всего содержимого файла
             ByteBuffer buf = ByteBuffer.allocate((int) size);
+
+            // создаём объект для ожидания завершения асинхронной операции
             CountDownLatch latch = new CountDownLatch(1);
 
             // асинхронное чтение всего файла в буфер
@@ -65,54 +73,60 @@ public class lab9fr {
                             new CompletionHandler<Integer, ByteBuffer>() {
                                 @Override
                                 public void completed(Integer bytesWritten, ByteBuffer b) {
+                                    // выводим количество прочитанных и записанных байт
                                     System.out.println("[ASYNC] прочитано: " + bytesRead
                                             + ", записано: " + bytesWritten);
-                                    latch.countDown();   // сигнал: всё готово
+                                    latch.countDown();   // сообщаем о завершении операции
                                 }
 
                                 @Override
                                 public void failed(Throwable exc, ByteBuffer b) {
+                                    // выводим информацию об ошибке записи
                                     exc.printStackTrace();
-                                    latch.countDown();
+                                    latch.countDown();   // сообщаем о завершении операции
                                 }
                             });
                 }
 
                 @Override
                 public void failed(Throwable exc, ByteBuffer attachment) {
+                    // выводим информацию об ошибке чтения
                     exc.printStackTrace();
-                    latch.countDown();
+                    latch.countDown();   // сообщаем о завершении операции
                 }
             });
 
-            // ждём завершения асинхронной операции
+            // ожидаем завершения асинхронного копирования
             latch.await();
         }
     }
 
     public static void main(String[] args) throws Exception {
+        // указываем пути к исходному файлу и двум копиям
         Path src = Paths.get("input.txt");
         Path dstSync = Paths.get("output_sync.txt");
         Path dstAsync = Paths.get("output_async.txt");
 
-        // готовим исходный файл, если его нет
+        // создаём исходный файл, если он ещё не существует
         if (!Files.exists(src)) {
             Files.writeString(src, "тестовый файл для копирования.\n");
         }
 
-        // синхронное копирование
+        // выполняем синхронное копирование и измеряем время
         long t1 = System.currentTimeMillis();
         copySync(src, dstSync);
         System.out.println("[SYNC] время, мс: " + (System.currentTimeMillis() - t1));
 
-        // асинхронное копирование
+        // выполняем асинхронное копирование и измеряем время
         long t2 = System.currentTimeMillis();
         copyAsync(src, dstAsync);
         System.out.println("[ASYNC] время, мс: " + (System.currentTimeMillis() - t2));
 
-        // проверка: содержимое совпадает
+        // проверяем, совпадает ли содержимое исходного файла с синхронной копией
         System.out.println("Синхронная копия совпадает: "
                 + java.util.Arrays.equals(Files.readAllBytes(src), Files.readAllBytes(dstSync)));
+
+        // проверяем, совпадает ли содержимое исходного файла с асинхронной копией
         System.out.println("Асинхронная копия совпадает: "
                 + java.util.Arrays.equals(Files.readAllBytes(src), Files.readAllBytes(dstAsync)));
     }
