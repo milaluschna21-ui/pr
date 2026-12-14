@@ -6,61 +6,93 @@ import java.nio.file.StandardCopyOption;
 
 public class copy {
 
-    // копируем файл способом из статьи (Files.copy)
+    // метод копирования файла с помощью Files.copy
     public static void copy(String from, String to) throws IOException {
+
+        // получаем путь к исходному файлу
         Path src = Paths.get(from);
+
+        // получаем путь к файлу, в который нужно скопировать данные
         Path dst = Paths.get(to);
+
+        // копируем файл с заменой, если файл назначения уже существует
         Files.copy(src, dst, StandardCopyOption.REPLACE_EXISTING);
+
+        // выводим сообщение об успешном копировании
         System.out.println("Скопировали " + from + " в " + to);
     }
 
     public static void main(String[] args) throws Exception {
-        // файлы
+
+        // задаем имена исходных файлов и файлов для копирования
         String f1 = "file1.txt";
         String f2 = "file2.txt";
         String d1 = "copy1.txt";
         String d2 = "copy2.txt";
 
-        // последовательное копирование
+        // выполняем последовательное копирование файлов
         System.out.println("Последовательно:");
+
+        // запоминаем время начала копирования
         long start1 = System.currentTimeMillis();
+
+        // копируем первый и второй файлы по очереди
         copy(f1, d1);
         copy(f2, d2);
+
+        // запоминаем время окончания копирования
         long end1 = System.currentTimeMillis();
+
+        // выводим время последовательного копирования
         System.out.println("Время: " + (end1 - start1) + " мс");
         System.out.println();
 
-        // параллельное копирование через потоки
+        // выполняем параллельное копирование через потоки
         System.out.println("Параллельно:");
+
+        // запоминаем время начала параллельного копирования
         long start2 = System.currentTimeMillis();
 
+        // создаем первый поток для копирования первого файла
         Thread t1 = new Thread(new Runnable() {
             public void run() {
                 try {
+                    // копируем первый файл
                     copy(f1, d1);
                 } catch (IOException e) {
+
+                    // выводим сообщение при ошибке копирования
                     System.out.println("Ошибка " + e);
                 }
             }
         });
 
+        // создаем второй поток для копирования второго файла
         Thread t2 = new Thread(new Runnable() {
             public void run() {
                 try {
+                    // копируем второй файл
                     copy(f2, d2);
                 } catch (IOException e) {
+
+                    // выводим сообщение при ошибке копирования
                     System.out.println("Ошибка " + e);
                 }
             }
         });
 
+        // запускаем первый и второй потоки
         t1.start();
         t2.start();
 
+        // ожидаем завершения обоих потоков
         t1.join();
         t2.join();
 
+        // запоминаем время окончания параллельного копирования
         long end2 = System.currentTimeMillis();
+
+        // выводим время параллельного копирования
         System.out.println("Время: " + (end2 - start2) + " мс");
     }
 }
