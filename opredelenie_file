@@ -1,4 +1,3 @@
-
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Scanner;
@@ -7,41 +6,58 @@ public class opredelenie_file {
 
     public static void main(String[] args) {
 
+        // создаем сканер для ввода данных
         Scanner scanner = new Scanner(System.in);
 
+        // просим пользователя ввести путь к файлу
         System.out.println("Введите путь к файлу:");
         String fileName = scanner.nextLine();
 
         try {
+            // открываем файл для чтения
             FileInputStream file = new FileInputStream(fileName);
 
+            // считываем первые четыре байта файла
             int b1 = file.read();
             int b2 = file.read();
             int b3 = file.read();
             int b4 = file.read();
 
+            // закрываем файл после чтения
             file.close();
 
+            // проверяем сигнатуру JPG файла
             if (b1 == 0xFF && b2 == 0xD8 && b3 == 0xFF) {
                 System.out.println("Это JPG файл");
             }
+
+            // проверяем сигнатуру PNG файла
             else if (b1 == 0x89 && b2 == 0x50 && b3 == 0x4E && b4 == 0x47) {
                 System.out.println("Это PNG файл");
             }
+
+            // проверяем сигнатуру GIF файла
             else if (b1 == 0x47 && b2 == 0x49 && b3 == 0x46) {
                 System.out.println("Это GIF файл");
             }
+
+            // проверяем сигнатуру MP3 файла
             else if (b1 == 0x49 && b2 == 0x44 && b3 == 0x33) {
                 System.out.println("Это MP3 файл");
             }
+
+            // если сигнатура не совпала, выводим сообщение о неизвестном типе
             else {
                 System.out.println("Неизвестный тип файла");
             }
 
         } catch (IOException e) {
+
+            // выводим сообщение при ошибке открытия или чтения файла
             System.out.println("Ошибка! Файл не найден.");
         }
 
+        // закрываем сканер
         scanner.close();
     }
 }
