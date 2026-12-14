@@ -1,58 +1,87 @@
 import java.util.Scanner;
 
-//создаю собственное исключение
+// создаем собственное исключение для пустого слова
 class EmptyWordException extends Exception {
     public EmptyWordException(String message) {
         super(message);
     }
 }
+
 public class iskl {
-    // метод проверки на палиндром (перевернутая строка)
+
+    // метод проверки слова на палиндром
     public static boolean isPalindrome(String word) {
         String reversed = "";
+
+        // перебираем символы слова в обратном порядке
         for (int i = word.length() - 1; i >= 0; i--) {
             reversed = reversed + word.charAt(i);
         }
+
+        // сравниваем исходное и перевернутое слово
         return word.equals(reversed);
     }
+
     // метод для ввода слова с проверкой на пустоту
-    // используем исключение
     public static String readWord(Scanner scanner, String prompt) throws EmptyWordException {
+
+        // выводим приглашение для ввода слова
         System.out.print(prompt);
         String word = scanner.nextLine();
+
+        // проверяем, не является ли введенная строка пустой
         if (word.isEmpty()) {
             throw new EmptyWordException("Слово не может быть пустым.");
         }
+
+        // возвращаем введенное слово
         return word;
     }
+
     public static void main(String[] args) {
+        // создаем сканер для ввода данных
         Scanner scanner = new Scanner(System.in);
 
         try {
+            // вводим три слова с помощью метода проверки
             String word1 = readWord(scanner, "Введите первое слово: ");
             String word2 = readWord(scanner, "Введите второе слово: ");
             String word3 = readWord(scanner, "Введите третье слово: ");
-            // если все слова введены успешно, проверяем их
+
+            // создаем переменную для проверки наличия палиндромов
             boolean found = false;
+
+            // проверяем первое слово на палиндром
             if (isPalindrome(word1)) {
                 System.out.println("Слово " + word1 + " — палиндром");
                 found = true;
             }
+
+            // проверяем второе слово на палиндром
             if (isPalindrome(word2)) {
                 System.out.println("Слово " + word2 + " — палиндром");
                 found = true;
             }
+
+            // проверяем третье слово на палиндром
             if (isPalindrome(word3)) {
                 System.out.println("Слово " + word3 + " — палиндром");
                 found = true;
             }
+
+            // если палиндромов нет, выводим сообщение
             if (!found) {
                 System.out.println("Ни одно из слов не является палиндромом.");
             }
+
         } catch (EmptyWordException e) {
-            // работает исключение
+
+            // обрабатываем исключение, если пользователь ввел пустое слово
             System.out.println("Ошибка: " + e.getMessage());
+
         } finally {
+
+            // закрываем сканер в любом случае
             scanner.close();
         }
     }
